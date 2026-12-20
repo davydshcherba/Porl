@@ -424,7 +424,7 @@ Use a light page in the manner of the Chekkit CRM landing the project owner supp
 >
 > **Open workspace ↗**
 
-### Workspace and motion
+### Workspace
 
 - **Navigation** — Use a 236 px desktop sidebar on a pale gradient frame. The current view sits on a white pill with a hairline ring. Keep the profile pinned below the team list.
 - **Spacing** — Use a 4 px base step. Pair icons and labels with an 8 px gap and use 16 px horizontal padding for controls and rows.
@@ -432,8 +432,34 @@ Use a light page in the manner of the Chekkit CRM landing the project owner supp
 - **Views** — Graph, Board and List show the same tasks. The Board has one lane per status. A lane with no tasks folds into a slim rail and opens while a card is dragged. Dragging a card changes only its status, and a blocked task cannot be dropped on In Progress, In Review or Done. The Status field in the details panel does the same job without dragging.
 - **Layout** — The workspace is a sidebar, one white canvas card and, from 1180 px, a column of detail cards. Selecting a task opens it in that column, with a tab for each task opened this session. Below 1180 px the same content opens in a drawer. Primary buttons are ink-coloured pills. Use `rounded-workspace` for 16 px corners and `rounded-control` for 8 px corners. The `ui-control` class includes the smaller radius and a 44 px minimum height. The `task-row` class starts at 40 px and grows for wrapped content. Both use 14 px text with 20 px line height.
 - **Graph** — Connect compact nodes with curved arrows. Selecting a task highlights its upstream path in ink and dims unrelated nodes. Keep status labels and lock icons visible.
-- **Feedback** — When a task becomes available, send one brief pulse along the dependency that unlocked it. Remove the lock and keep the task status unchanged.
-- **Motion** — Use 150 ms for border and background changes and 200 ms for icon rotation and opacity. With reduced motion enabled, skip the pulse and show state changes immediately.
+- **Feedback** — When a task becomes available, send one brief pulse along the dependency that unlocked it and one green ring on the task, then clear both after 1.4 seconds. Remove the lock and keep the task status unchanged. See [Motion](#motion).
+
+### Motion
+
+PORL stays still almost everywhere. One moment gets the care: a prerequisite finishes and the task that was waiting on it unlocks. The tokens are in [`app/globals.css`](app/globals.css).
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Things that enter, and presses |
+| `--ease-ui` | `cubic-bezier(0.2, 0, 0, 1)` | State changes such as hover and icon swaps |
+| `--ease-in-out` | `cubic-bezier(0.77, 0, 0.175, 1)` | Things that cross the screen: the board card and the lanes picture |
+| `--ease-drawer` | `cubic-bezier(0.32, 0.72, 0, 1)` | The mobile menu |
+| `--motion-fast`, `--motion-standard` | 150 ms, 200 ms | Border, background and icon changes |
+
+| Where | What moves | Timing |
+| --- | --- | --- |
+| Landing hero | The small label above the headline fades in, then the headline, paragraph and buttons rise in that order. The demo panel arrives last. | Starts at 0, 60, 160, 260 and 340 ms; each runs 400–700 ms |
+| Unlock, in the landing demo | The icons of the finished and the unlocked task pop. A line draws from the finished task to the one it unlocked, and a green ring lands on that task as the line arrives. The new **Complete** button and the hint settle. On the Board, the card flies to its new lane. | Icons 300 ms, line 800 ms, ring 600 ms from 420 ms, flight 360 ms |
+| Demo view switch | The new view fades in with a 6 px lift. | 220 ms |
+| Lanes picture | The card makes its trip once, when the picture is half in view. | 1.1 s |
+| Unlock, in the workspace | One pulse along the edge and a green ring on the released task. | Pulse 800 ms, ring 600 ms from 320 ms |
+| Mobile menu | The sidebar slides in from the left and the scrim fades. | 320 ms to open, 220 ms to close |
+| Onboarding | A step rises in from below on **Continue** and drops in from above on **Back**. | 350 ms |
+| Pressed control | `ui-control` scales to 0.97. | 160 ms |
+
+- **Properties** — Animate `opacity`, `transform` (with the `translate` and `scale` properties) and a blur of 4 px at most. The one exception is the unlock line, which animates the SVG `stroke-dashoffset`, because a curved path has no compositor equivalent. CSS one-shots use `animation-fill-mode: backwards`, so no layer stays promoted afterwards. Hover styles sit behind `@media (hover: hover)`.
+- **Reduced motion** — With `prefers-reduced-motion: reduce`, the hero, the tour and the demo become fades of 150–200 ms with no delay and no movement. The unlock line, the rings, the board flight, the lanes picture and the workspace pulse are skipped, so the state simply changes, and the mobile menu appears at once. The 0.97 press stays, because it is brief feedback.
+- **Stays still** — The command palette and every keyboard shortcut, opening and closing Details, dragging a card on the workspace board, the graph canvas apart from the unlock pulse, collapsing the sidebar, and scroll reveals or parallax on the landing page. Nothing loops on its own except the loading mark.
 
 ## Roadmap
 
@@ -453,6 +479,7 @@ Use a light page in the manner of the Chekkit CRM landing the project owner supp
 - [x] Build the full team dashboard with sample data.
 - [x] Prototype the graph and highlight actionable prerequisites.
 - [x] Add a Board view and greyscale photographic backdrops.
+- [x] Add restrained motion: the hero entrance, the task unlock sequence, the mobile menu and the tour steps.
 - [ ] Add the Admin role, Related to links and task comments on sample data.
 - [ ] Connect the interface to Supabase and implement the team and task workflows.
 - [ ] Enforce permissions and test access across teams and Spaces.

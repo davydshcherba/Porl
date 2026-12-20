@@ -11,6 +11,9 @@
   --motion-standard: 200ms;
   --ease-ui: cubic-bezier(0.2, 0, 0, 1);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* * Movement across the screen, and panels that slide from an edge. */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
   --font-sans: "Manrope Variable", system-ui, sans-serif;
   --font-display: "Unbounded Variable", system-ui, sans-serif;
@@ -100,12 +103,23 @@
     font-weight: 500;
   }
 
+  /* * A pressed control gives way a little. It is brief feedback, so it stays under reduced motion. */
+  .ui-control:active {
+    transform: scale(0.97);
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .ui-control,
     .task-row {
       transition:
         border-color var(--motion-fast) var(--ease-ui),
         background-color var(--motion-fast) var(--ease-ui);
+    }
+
+    .ui-control {
+      transition-property: border-color, background-color, transform;
+      transition-duration: var(--motion-fast), var(--motion-fast), 160ms;
+      transition-timing-function: var(--ease-ui), var(--ease-ui), var(--ease-out);
     }
 
     .ui-control .ui-icon {

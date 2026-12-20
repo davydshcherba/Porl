@@ -53,13 +53,15 @@ type Data = Props & {
   trace: (id?: number) => void;
 };
 function TaskNode({ data }: { data: Data }) {
-  const { task: t, all, open, dim, active, vertical, highlight, trace } = data;
+  const { task: t, all, open, dim, active, vertical, highlight, trace, unlocked } =
+    data;
   return (
     <button
       className="taskNode"
       data-dim={dim}
       data-active={active}
       data-highlight={highlight}
+      data-released={unlocked.some((edge) => edge.endsWith("-" + t.id))}
       onClick={() => open(t)}
       onFocus={() => trace(t.id)}
       onBlur={() => trace(undefined)}

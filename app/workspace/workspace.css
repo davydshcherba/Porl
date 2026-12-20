@@ -51,11 +51,15 @@
     font-weight: 500;
     transition:
       background-color 0.15s var(--ease-out),
+      color 0.15s var(--ease-out),
+      box-shadow 0.15s var(--ease-out),
       transform 0.16s var(--ease-out);
   }
-  & button:hover:not(:disabled, .taskNode, .react-flow__controls-button) {
-    background-color: var(--color-soft);
-    color: var(--color-ink);
+  @media (hover: hover) {
+    & button:hover:not(:disabled, .taskNode, .react-flow__controls-button) {
+      background-color: var(--color-soft);
+      color: var(--color-ink);
+    }
   }
   & button:active:not(:disabled, .taskNode, .react-flow__controls-button) {
     transform: scale(0.97);
@@ -79,9 +83,11 @@
     border-radius: 999px;
     padding: 8px 16px;
   }
-  & button.primary:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-primary) 86%, var(--color-canvas));
-    color: var(--color-on-primary);
+  @media (hover: hover) {
+    & button.primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-primary) 86%, var(--color-canvas));
+      color: var(--color-on-primary);
+    }
   }
   /* Green confirms. Red destroys. Everything else is black, white or grey. */
   & button.ok {
@@ -91,16 +97,20 @@
     white-space: nowrap;
     border-radius: 999px;
   }
-  & button.ok:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-ok-fill) 86%, var(--color-ink));
-    color: var(--color-on-ok);
+  @media (hover: hover) {
+    & button.ok:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-ok-fill) 86%, var(--color-ink));
+      color: var(--color-on-ok);
+    }
   }
   & button.danger {
     color: var(--color-bad);
   }
-  & button.danger:hover:not(:disabled) {
-    background: var(--color-bad-soft);
-    color: var(--color-bad);
+  @media (hover: hover) {
+    & button.danger:hover:not(:disabled) {
+      background: var(--color-bad-soft);
+      color: var(--color-bad);
+    }
   }
   & button.danger.solid {
     background: var(--color-bad-fill);
@@ -110,9 +120,11 @@
     padding: 8px 16px;
     margin-right: 0;
   }
-  & button.danger.solid:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--color-bad-fill) 86%, var(--color-ink));
-    color: var(--color-on-bad);
+  @media (hover: hover) {
+    & button.danger.solid:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--color-bad-fill) 86%, var(--color-ink));
+      color: var(--color-on-bad);
+    }
   }
   & .srOnly {
     position: absolute;
@@ -124,6 +136,10 @@
   }
   & .mobileOnly {
     display: none !important;
+  }
+  /* * button.veil, so it outranks the rule that makes every button a flex row. */
+  & button.veil {
+    display: none;
   }
 
   /* Sidebar -------------------------------------------------------------- */
@@ -615,9 +631,13 @@
     cursor: pointer;
     background: var(--color-surface);
   }
-  & tr:hover,
   & tr[aria-selected="true"] {
     background: var(--color-soft);
+  }
+  @media (hover: hover) {
+    & tr:hover {
+      background: var(--color-soft);
+    }
   }
   & tr[aria-selected="true"] td:first-child {
     box-shadow: inset 3px 0 0 var(--color-accent);
@@ -732,9 +752,11 @@
       opacity 0.15s var(--ease-out),
       transform 0.16s var(--ease-out);
   }
-  & .board button.boardCard:hover:not(:disabled) {
-    background: var(--color-surface);
-    border-color: var(--color-edge);
+  @media (hover: hover) {
+    & .board button.boardCard:hover:not(:disabled) {
+      background: var(--color-surface);
+      border-color: var(--color-edge);
+    }
   }
   & .board button.boardCard[data-active="true"] {
     border-color: var(--color-ink);
@@ -868,9 +890,11 @@
     color: var(--color-muted);
     min-height: 74px;
   }
-  & .titleInput:hover,
-  & .descInput:hover {
-    background: var(--color-soft);
+  @media (hover: hover) {
+    & .titleInput:hover,
+    & .descInput:hover {
+      background: var(--color-soft);
+    }
   }
   & .titleInput[aria-invalid="true"] {
     box-shadow: inset 0 0 0 1.5px var(--color-danger);
@@ -906,8 +930,10 @@
     font-weight: 500;
     min-width: 0;
   }
-  & .control select:hover:not(:disabled) {
-    background: var(--color-soft);
+  @media (hover: hover) {
+    & .control select:hover:not(:disabled) {
+      background: var(--color-soft);
+    }
   }
   & .prop em {
     font-style: normal;
@@ -1124,6 +1150,9 @@
       background: #0009 !important;
       z-index: 9;
     }
+    & button.veil:active {
+      transform: none;
+    }
     & .topbar,
     & .tools {
       gap: 6px;
@@ -1155,6 +1184,42 @@
   .workspace[data-mobile="true"] .sidebar {
     display: flex;
   }
+  .workspace button.veil {
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .workspace[data-mobile="true"] button.veil {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+/* The menu opens in 320ms and closes in 220ms. display is transitioned as well, so the
+ * menu stays on screen until it has left, and the scrim keeps its place until it is clear. */
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .workspace .sidebar {
+    transform: translateX(-100%);
+    transition:
+      transform 220ms var(--ease-drawer),
+      display 220ms;
+    transition-behavior: allow-discrete;
+  }
+  .workspace[data-mobile="true"] .sidebar {
+    transform: none;
+    transition-duration: 320ms;
+    @starting-style {
+      transform: translateX(-100%);
+    }
+  }
+  .workspace button.veil {
+    transition:
+      opacity 220ms var(--ease-out),
+      visibility 0s linear 220ms;
+  }
+  .workspace[data-mobile="true"] button.veil {
+    transition-duration: 320ms, 0s;
+    transition-delay: 0s;
+  }
 }
 .workspace .react-flow {
   --xy-background-color: color-mix(in srgb, var(--color-soft) 55%, var(--color-surface));
@@ -1168,6 +1233,28 @@
 @media (prefers-reduced-motion: no-preference) {
   .workspace .unlocked .react-flow__edge-path {
     animation: unlock-edge 0.8s ease-out;
+  }
+  .workspace .taskNode[data-released="true"]::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 2px solid var(--color-highlight);
+    border-radius: inherit;
+    pointer-events: none;
+    animation: node-arrive 600ms var(--ease-out) 320ms backwards;
+  }
+}
+@keyframes node-arrive {
+  from {
+    opacity: 0;
+    scale: 1;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+    scale: 1.05;
   }
 }
 @keyframes unlock-edge {

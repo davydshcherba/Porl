@@ -1,0 +1,45 @@
+/* Each step of the tour arrives in three beats: the count, the title, then the text.
+ * Continue brings the next step up from below and Back brings the last one down from
+ * above, so the motion agrees with the button that was pressed. The first step plays
+ * when the page opens, which is the one entrance of this page. */
+.step {
+  --dir: 1;
+}
+.step[data-back="true"] {
+  --dir: -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .step > * {
+    --y: 12px;
+    animation: rise 350ms var(--ease-out) backwards;
+  }
+  /* The count is a label, so it fades and does not travel. */
+  .step > :nth-child(1) {
+    animation: fade 250ms var(--ease-out) backwards;
+  }
+  .step > :nth-child(3) {
+    --y: 8px;
+    animation-delay: 90ms;
+  }
+  .back {
+    animation: fade 200ms var(--ease-out) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step > *,
+  .back {
+    animation: fade 200ms ease-out backwards;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--dir) * var(--y)));
+    filter: blur(4px);
+  }
+}

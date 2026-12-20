@@ -258,6 +258,13 @@ export default function Dashboard() {
       error(true);
     }
   }
+  // * The unlock cue is a moment, not a state. Let it go once it has played, so it does not
+  // * replay when the graph is mounted again after a visit to the board.
+  useEffect(() => {
+    if (!unlocked.length) return;
+    const timer = setTimeout(() => pulse([]), 1400);
+    return () => clearTimeout(timer);
+  }, [unlocked]);
   useEffect(() => {
     const query = window.matchMedia("(min-width: 1180px)");
     const sync = () => setWide(query.matches);
@@ -316,13 +323,12 @@ export default function Dashboard() {
     .filter((t): t is Task => !!t);
   return (
     <div className="workspace" data-compact={compact} data-mobile={mobile}>
-      {mobile && (
-        <button
-          aria-label="Close menu"
-          className="veil"
-          onClick={() => menu(false)}
-        />
-      )}
+      {/* Always mounted, so the scrim can fade out. It is hidden from everyone while the menu is closed. */}
+      <button
+        aria-label="Close menu"
+        className="veil"
+        onClick={() => menu(false)}
+      />
       <aside className="sidebar">
         <header>
           <Link href="/" className="text-xl">

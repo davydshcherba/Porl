@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   Check,
   ChevronRight,
@@ -40,22 +40,94 @@ const tasks = [
 ];
 const initial = [21];
 const shades = ["#e4e4e7", "#d4d4d8", "#c4c4cb", "#f1f1f3"];
+// * The edges of the graph, by the task each one leaves. Drawn in a 1000 by 360 box.
+const edges = [
+  "M300 100 H330 Q350 100 350 120 V160 Q350 180 370 180 H400",
+  "M300 260 H330 Q350 260 350 240 V200 Q350 180 370 180 H400",
+  "M600 180 H710",
+];
+
+type Task = (typeof tasks)[number];
+/** What the last click changed. It only drives motion, so the demo works without it. */
+type Moved = { done: number; unlocked: number[] };
+
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The landing demo: a small copy of the workspace. Complete POR-22 to unlock POR-24. */
 export function Demo() {
   const [mode, setMode] = useState<Mode>("graph");
   const [done, setDone] = useState(initial);
-  const isBlocked = (t: (typeof tasks)[number]) =>
+  const [moved, setMoved] = useState<Moved | null>(null);
+  const [switched, setSwitched] = useState(false);
+  const isBlocked = (t: Task) =>
     !done.includes(t.id) && t.needs.some((n) => !done.includes(n));
   const ready = tasks.find(
     (t) => !done.includes(t.id) && t.needs.every((id) => done.includes(id)),
   );
-  const laneOf = (t: (typeof tasks)[number]) =>
+  const laneOf = (t: Task) =>
     done.includes(t.id) ? "Done" : t.id === 22 ? "In progress" : "Todo";
 
-  const card = (t: (typeof tasks)[number], i: number) => {
+  // * On the board a finished card changes lane. Measure every card first, then let each
+  // * one travel from where it was to where it is now. Only transform runs.
+  const cards = useRef(new Map<number, HTMLElement>());
+  const before = useRef<Map<number, DOMRect> | null>(null);
+  const snapshot = () => {
+    if (mode !== "board" || calm()) return;
+    before.current = new Map(
+      [...cards.current].map(([id, el]) => [id, el.getBoundingClientRect()]),
+    );
+  };
+  useLayoutEffect(() => {
+    const from = before.current;
+    before.current = null;
+    if (!from) return;
+    cards.current.forEach((el, id) => {
+      const was = from.get(id);
+      if (!was) return;
+      const now = el.getBoundingClientRect();
+      const dx = was.left - now.left;
+      const dy = was.top - now.top;
+      if (!dx && !dy) return;
+      el.animate(
+        { transform: [`translate(${dx}px, ${dy}px)`, "translate(0px, 0px)"] },
+        { duration: 360, easing: "cubic-bezier(0.77, 0, 0.175, 1)" },
+      );
+    });
+  }, [done]);
+
+  const finish = (t: Task) => {
+    snapshot();
+    const next = [...done, t.id];
+    setDone(next);
+    setMoved({
+      done: t.id,
+      unlocked: tasks
+        .filter(
+          (d) =>
+            !next.includes(d.id) &&
+            d.needs.includes(t.id) &&
+            d.needs.every((n) => next.includes(n)),
+        )
+        .map((d) => d.id),
+    });
+  };
+  const reset = () => {
+    snapshot();
+    setDone(initial);
+    setMoved(null);
+  };
+  const choose = (m: Mode) => {
+    if (m === mode) return;
+    setMode(m);
+    setMoved(null);
+    setSwitched(true);
+  };
+
+  const card = (t: Task, i: number) => {
     const complete = done.includes(t.id);
     const blocked = isBlocked(t);
+    const justDone = moved?.done === t.id;
+    const justReady = !!moved?.unlocked.includes(t.id);
     // * Each state has its own shape and label, so colour is never the only cue.
     const Icon = complete
       ? CircleCheck
@@ -67,13 +139,21 @@ export function Demo() {
     return (
       <article
         key={t.id}
+        ref={(el) => {
+          if (el) cards.current.set(t.id, el);
+          else cards.current.delete(t.id);
+        }}
         className={s.node}
         data-ready={!complete && !blocked}
       >
+        {justReady && mode !== "list" && (
+          <i className={s.ring} aria-hidden="true" />
+        )}
         <div className="flex items-center gap-2 font-mono text-xs text-muted">
           <Icon
             size={15}
             aria-hidden="true"
+            data-pop={justDone || justReady}
             className={
               complete
                 ? s.done
@@ -93,11 +173,11 @@ export function Demo() {
             {t.person}
           </span>
           {complete ? (
-            "Done"
+            <span data-live={justDone}>Done</span>
           ) : blocked ? (
             <span className={s.blocked}>Blocked</span>
           ) : (
-            <button onClick={() => setDone([...done, t.id])}>
+            <button data-live={justReady} onClick={() => finish(t)}>
               <Check size={14} />
               Complete
             </button>
@@ -155,7 +235,7 @@ export function Demo() {
                 <button
                   key={m}
                   aria-pressed={mode === m}
-                  onClick={() => setMode(m)}
+                  onClick={() => choose(m)}
                 >
                   <Icon size={15} aria-hidden="true" />
                   {label}
@@ -165,14 +245,18 @@ export function Demo() {
             <button
               aria-label="Reset demo"
               title="Reset demo"
-              onClick={() => setDone(initial)}
+              onClick={reset}
             >
               <RotateCcw size={15} />
               <span>Reset</span>
             </button>
           </div>
         </div>
-        <div className={s[mode]}>
+        <div
+          key={mode}
+          className={`${s.view} ${s[mode]}`}
+          data-enter={switched}
+        >
           {mode === "graph" && (
             <svg
               className={s.edges}
@@ -181,23 +265,27 @@ export function Demo() {
               fill="none"
               aria-hidden="true"
             >
-              {[
-                "M300 100 H330 Q350 100 350 120 V160 Q350 180 370 180 H400",
-                "M300 260 H330 Q350 260 350 240 V200 Q350 180 370 180 H400",
-                "M600 180 H710",
-              ].map((d, i) => (
-                <path
-                  key={d}
-                  d={d}
-                  stroke={
-                    done.includes(tasks[i].id) || ready === tasks[i]
-                      ? "var(--color-edge-active)"
-                      : "var(--color-edge)"
-                  }
-                  strokeWidth="1.6"
-                  strokeDasharray={done.includes(tasks[i].id) ? "" : "5 4"}
-                />
-              ))}
+              {edges.map((d, i) => {
+                const drawn = done.includes(tasks[i].id);
+                return (
+                  <g key={d}>
+                    {/* The dashed line is the promise. The solid line is drawn over it from the finished task. */}
+                    <path
+                      d={d}
+                      className={s.edge}
+                      data-ready={ready === tasks[i]}
+                      data-drawn={drawn}
+                    />
+                    <path
+                      d={d}
+                      pathLength={1}
+                      className={s.flow}
+                      data-drawn={drawn}
+                      data-fresh={moved?.done === tasks[i].id}
+                    />
+                  </g>
+                );
+              })}
             </svg>
           )}
           {mode === "board"
@@ -222,18 +310,20 @@ export function Demo() {
             : tasks.map(card)}
         </div>
         <div className={s.hint} role="status">
-          {ready?.id === 25 ? (
-            "Complete the test to finish the demo."
-          ) : ready ? (
-            <>
-              Complete POR-{ready.id} to unlock{" "}
-              {tasks.find((t) => t.needs.includes(ready.id))?.title ??
-                "the next step"}
-              .
-            </>
-          ) : (
-            "All tasks complete. Reset the demo to try again."
-          )}
+          <span key={ready?.id ?? "end"} data-live={!!moved}>
+            {ready?.id === 25 ? (
+              "Complete the test to finish the demo."
+            ) : ready ? (
+              <>
+                Complete POR-{ready.id} to unlock{" "}
+                {tasks.find((t) => t.needs.includes(ready.id))?.title ??
+                  "the next step"}
+                .
+              </>
+            ) : (
+              "All tasks complete. Reset the demo to try again."
+            )}
+          </span>
         </div>
       </div>
     </section>

@@ -123,6 +123,8 @@
   padding: 7px 11px;
   transition:
     background-color 0.15s var(--ease-out),
+    color 0.15s var(--ease-out),
+    box-shadow 0.15s var(--ease-out),
     transform 0.16s var(--ease-out);
   font-size: 13px;
   color: var(--color-muted);
@@ -131,9 +133,11 @@
 .panel button:active {
   transform: scale(0.97);
 }
-.panel button:hover {
-  background: color-mix(in srgb, var(--color-ink) 9%, transparent);
-  color: var(--color-ink);
+@media (hover: hover) {
+  .panel button:hover {
+    background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+    color: var(--color-ink);
+  }
 }
 .graph {
   position: relative;
@@ -148,6 +152,30 @@
   width: 100%;
   height: 100%;
 }
+.edge,
+.flow {
+  fill: none;
+  stroke-width: 1.6;
+}
+.edge {
+  stroke: var(--color-edge);
+  stroke-dasharray: 5 4;
+}
+.edge[data-ready="true"] {
+  stroke: var(--color-edge-active);
+}
+/* * pathLength is 1, so a dash of 1 is the whole line and the offset is how much is still to draw. */
+.flow {
+  stroke: var(--color-edge-active);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.flow[data-drawn="true"] {
+  stroke-dashoffset: 0;
+}
+.edge[data-drawn="true"] {
+  opacity: 0;
+}
 .graph .node {
   position: absolute;
   width: 25%;
@@ -159,6 +187,11 @@
   padding: 15px;
   background: var(--color-surface);
   box-shadow: 0 4px 14px #0b0b0c12;
+}
+.node {
+  transition:
+    border-color 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out);
 }
 .graph .node:nth-of-type(2) {
   top: 72.22%;
@@ -205,15 +238,17 @@
   color: #0b0b0c;
   font-size: 11px;
 }
-.info button,
-.panel .info button:hover {
+.info button {
   color: var(--color-on-ok);
   padding: 5px 11px;
   border-radius: 999px;
   background: var(--color-ok-fill);
 }
-.panel .info button:hover {
-  background: color-mix(in srgb, var(--color-ok-fill) 86%, var(--color-ink));
+@media (hover: hover) {
+  .panel .info button:hover {
+    color: var(--color-on-ok);
+    background: color-mix(in srgb, var(--color-ok-fill) 86%, var(--color-ink));
+  }
 }
 .list {
   min-height: 360px;
@@ -257,6 +292,7 @@
   font-variant-numeric: tabular-nums;
 }
 .board .node {
+  position: relative;
   padding: 12px;
   border: 1px solid var(--color-divider);
   border-radius: 12px;
@@ -329,5 +365,96 @@
   }
   .bar {
     padding: 14px 16px;
+  }
+}
+
+/* Motion ---------------------------------------------------------------------
+ * One moment: finishing a task. The check pops, a line is drawn from it to the
+ * next task, and a ring lands there as the line arrives. Everything else holds still. */
+.ring {
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--color-highlight);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel [data-pop="true"] {
+    animation: pop 300ms var(--ease-ui) backwards;
+  }
+  .panel [data-live="true"] {
+    animation: settle 200ms var(--ease-out) backwards;
+  }
+  /* The dashes stay until the solid line has reached the end. */
+  .edge[data-drawn="true"] {
+    transition: opacity 0s linear 500ms;
+  }
+  .flow[data-fresh="true"] {
+    animation: flow 800ms var(--ease-out) backwards;
+  }
+  .ring {
+    animation: arrive 600ms var(--ease-out) 420ms backwards;
+  }
+  /* Switching view is a click, not a habit here, so the new view arrives together, once. */
+  .view[data-enter="true"] > * {
+    animation: view-in 220ms var(--ease-out) backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel [data-pop="true"],
+  .panel [data-live="true"],
+  .view[data-enter="true"] > * {
+    animation: fade 150ms ease-out backwards;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+/* A status icon arrives from small, with a touch of blur. */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.25);
+    filter: blur(4px);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+/* Drawn in the colour of "done", then it settles to ink like every other finished line. */
+@keyframes flow {
+  from {
+    stroke-dashoffset: 1;
+    stroke: var(--color-highlight);
+  }
+  60% {
+    stroke-dashoffset: 0;
+    stroke: var(--color-highlight);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    scale: 1;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+    scale: 1.06;
+  }
+}
+/* * translate is its own property, so it adds to the position the graph cards already carry. */
+@keyframes view-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
   }
 }

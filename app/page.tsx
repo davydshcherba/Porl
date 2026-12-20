@@ -15,6 +15,7 @@ import {
   User,
 } from "./icons";
 import { Wordmark } from "./brand/mark";
+import { LanesStory } from "./lanes-story";
 import { Demo } from "./workspace/demo";
 import s from "./landing.module.css";
 
@@ -102,7 +103,7 @@ export default function Home() {
             Try the demo
           </a>
           {/* * A picture of the board: one card is mid-drag from In progress to Done. */}
-          <div className={s.lanesPanel} aria-hidden="true">
+          <LanesStory className={s.lanesPanel}>
             <div className={s.laneCol}>
               <span className={s.pill}>
                 <CircleDashed size={15} /> Todo
@@ -125,7 +126,7 @@ export default function Home() {
                 <CircleHalf size={15} /> In progress
               </span>
               <div className={s.laneBox}>
-                <div className={s.slot} />
+                <div className={s.slot} data-slot />
               </div>
             </div>
             <div className={s.laneCol}>
@@ -145,7 +146,7 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <div className={`${s.miniCard} ${s.flying}`}>
+            <div className={`${s.miniCard} ${s.flying}`} data-flying>
               <span>POR-22</span>
               <strong>Set up Supabase</strong>
               <div>
@@ -154,9 +155,9 @@ export default function Home() {
                 </em>
                 <b>A</b>
               </div>
-              <Cursor size={30} className={s.grab} />
+              <Cursor size={30} className={s.grab} data-grab />
             </div>
-          </div>
+          </LanesStory>
         </section>
 
         <section id="blocking" className={s.block} aria-labelledby="blocking-h">

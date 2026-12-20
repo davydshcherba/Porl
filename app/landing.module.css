@@ -716,3 +716,59 @@
     padding-bottom: 28px;
   }
 }
+
+/* Motion ---------------------------------------------------------------------
+ * One entrance when the page opens: the headline leads, the copy and the buttons
+ * follow, and the demo arrives last. Sections further down do not scroll in.
+ * `backwards` holds each piece back until its turn and lets go afterwards, so no
+ * layer stays promoted once the page has settled. */
+@media (prefers-reduced-motion: no-preference) {
+  .kicker {
+    animation: fade 400ms var(--ease-out) backwards;
+  }
+  .hero h1 {
+    --y: 16px;
+    animation: rise 600ms var(--ease-out) 60ms backwards;
+  }
+  .hero p {
+    --y: 10px;
+    animation: rise 500ms var(--ease-out) 160ms backwards;
+  }
+  .hero .actions {
+    --y: 8px;
+    animation: lift 500ms var(--ease-out) 260ms backwards;
+  }
+  .product {
+    --y: 24px;
+    animation: lift 700ms var(--ease-out) 340ms backwards;
+  }
+}
+/* Reduced motion: the pieces appear together with a short fade and no movement. */
+@media (prefers-reduced-motion: reduce) {
+  .kicker,
+  .hero h1,
+  .hero p,
+  .hero .actions,
+  .product {
+    animation: fade 200ms ease-out backwards;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(var(--y));
+  }
+}
+/* Text also loses a little blur, which softens the arrival. Kept under 5px. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--y));
+    filter: blur(4px);
+  }
+}
