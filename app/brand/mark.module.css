@@ -1,0 +1,27 @@
+.frame {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  vertical-align: middle;
+}
+
+.mark {
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  mask: url("/mark.svg") center / contain no-repeat;
+}
+
+.empty {
+  color: var(--color-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading .mark {
+    animation: breathe 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes breathe {
+  50% { opacity: 0.4; }
+}

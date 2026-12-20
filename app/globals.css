@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme static {
+  --spacing: 0.25rem;
+  --spacing-row: 2.5rem;
+  --spacing-icon: 1rem;
+  --radius-control: 0.5rem;
+  --radius-workspace: 1rem;
+  --leading-ui: 1.25rem;
+  --motion-fast: 150ms;
+  --motion-standard: 200ms;
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-display: "Unbounded Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+}
+
+@theme static {
+  /* * Neutral base: black, white and greys. No hue. */
+  --color-canvas: #ededee;
+  --color-surface: #ffffff;
+  --color-soft: #f4f4f5;
+  --color-divider: #e4e4e7;
+  --color-edge: #7b7b84;
+
+  /* * Text. Muted passes 4.5:1 on surface and soft. */
+  --color-ink: #0b0b0c;
+  --color-muted: #5b5b64;
+
+  /* * Selection, links and the filled button are ink. */
+  --color-accent: var(--color-ink);
+  --color-primary: var(--color-ink);
+  --color-on-primary: #ffffff;
+  --color-focus: var(--color-ink);
+  --color-edge-active: var(--color-ink);
+  --color-highlight: var(--color-ok);
+
+  /* * Green means done, ready or confirm. Red means blocked, delete or error.
+   * They are the only hues in the product, and each always comes with an icon or a label. */
+  --color-ok: #146c34;
+  --color-ok-fill: #16803c;
+  --color-on-ok: #ffffff;
+  --color-ok-soft: #e6f4ea;
+  --color-bad: #c62828;
+  --color-bad-fill: #d32f2f;
+  --color-on-bad: #ffffff;
+  --color-bad-soft: #fdecec;
+
+  --color-status-backlog: var(--color-muted);
+  --color-status-progress: var(--color-ink);
+  --color-status-review: var(--color-ink);
+  --color-status-done: var(--color-ok);
+  --color-danger: var(--color-bad);
+  --color-blocked-ink: var(--color-bad);
+  --color-blocked-fill: var(--color-bad-soft);
+  --color-peach: var(--color-bad);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .task-row {
+    min-height: var(--spacing-row);
+    padding-inline: calc(4 * var(--spacing));
+    font-size: 0.875rem;
+    line-height: var(--leading-ui);
+  }
+
+  .ui-icon {
+    width: var(--spacing-icon);
+    height: var(--spacing-icon);
+    flex-shrink: 0;
+  }
+
+  .ui-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(2 * var(--spacing));
+    padding-inline: calc(4 * var(--spacing));
+    min-height: calc(11 * var(--spacing));
+    border-radius: var(--radius-control);
+    font-size: 0.875rem;
+    line-height: var(--leading-ui);
+    font-weight: 500;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-control,
+    .task-row {
+      transition:
+        border-color var(--motion-fast) var(--ease-ui),
+        background-color var(--motion-fast) var(--ease-ui);
+    }
+
+    .ui-control .ui-icon {
+      transition:
+        opacity var(--motion-standard) var(--ease-ui),
+        rotate var(--motion-standard) var(--ease-ui);
+    }
+  }
+}
