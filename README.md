@@ -426,6 +426,7 @@ Use a light page in the manner of the Chekkit CRM landing the project owner supp
 
 ### Workspace
 
+- **Scale** — Draw the workspace at 80% on a desktop with a mouse (901 px and wider), which is how it fits a laptop. Phones, tablets and narrow windows keep 100%. Every length in `workspace.css` is in rem, so one root font size sets the scale. `app/workspace/scale.ts` marks the root while the workspace is on screen, and gives the graph canvas the same factor. The landing page and the tour keep their own scale. The sizes in the rest of this section are the base scale.
 - **Navigation** — Use a 236 px desktop sidebar on a pale gradient frame. The current view sits on a white pill with a hairline ring. Keep the profile pinned below the team list.
 - **Spacing** — Use a 4 px base step. Pair icons and labels with an 8 px gap and use 16 px horizontal padding for controls and rows.
 - **Icons** — Import named icons from `app/icons.ts`, which re-exports [Keyline Icons](https://keylineicons.com/icons?style=fill) in the fill style (MIT). Each status has its own shape, so colour is never the only cue. Apply `ui-icon` for 16 px icons.
@@ -480,6 +481,7 @@ PORL stays still almost everywhere. One moment gets the care: a prerequisite fin
 - [x] Prototype the graph and highlight actionable prerequisites.
 - [x] Add a Board view and greyscale photographic backdrops.
 - [x] Add restrained motion: the hero entrance, the task unlock sequence, the mobile menu and the tour steps.
+- [x] Draw the workspace at 80% on desktop, in rem, with one root font size.
 - [ ] Add the Admin role, Related to links and task comments on sample data.
 - [ ] Connect the interface to Supabase and implement the team and task workflows.
 - [ ] Enforce permissions and test access across teams and Spaces.

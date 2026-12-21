@@ -17,6 +17,8 @@ import { type Task, upstream, remaining } from "./model";
 import { Avatar, State } from "./parts";
 
 type Props = {
+  /** The page scale, a factor of the 16px base. See scale.ts. */
+  scale?: number;
   tasks: Task[];
   all: Task[];
   open: (task: Task) => void;
@@ -97,6 +99,9 @@ const nodeTypes = {
 
 export function Graph(props: Props) {
   const { tasks, all, selected } = props;
+  // * The canvas is laid out in plain numbers. They follow the root font size of the page.
+  const { scale } = props;
+  const k = scale ?? 1;
   const [hover, setHover] = useState<number>();
   const [vertical] = useState(() => window.innerWidth < 720);
   const focus = hover ?? selected;
@@ -105,17 +110,23 @@ export function Graph(props: Props) {
   // * Hover changes the highlighted path, not the geometry of the graph.
   const graph = useMemo(() => {
     const graph = new dagre.graphlib.Graph()
-      .setGraph({ rankdir: vertical ? "TB" : "LR", ranksep: 62, nodesep: 42 })
+      .setGraph({
+        rankdir: vertical ? "TB" : "LR",
+        ranksep: 62 * k,
+        nodesep: 42 * k,
+        // * dagre also keeps 20 between the lines of long links.
+        edgesep: 20 * k,
+      })
       .setDefaultEdgeLabel(() => ({}));
     for (const t of [...tasks].reverse())
-      graph.setNode(String(t.id), { width: 238, height: 126 });
+      graph.setNode(String(t.id), { width: 238 * k, height: 126 * k });
     for (const t of [...tasks].reverse())
       for (const id of t.needs) {
         if (graph.hasNode(String(id))) graph.setEdge(String(id), String(t.id));
       }
     dagre.layout(graph);
     return graph;
-  }, [tasks, vertical]);
+  }, [tasks, vertical, k]);
   const edges = tasks.flatMap((t) =>
     t.needs
       .filter((id) => ids.has(id))
@@ -139,7 +150,8 @@ export function Graph(props: Props) {
           },
           style: {
             stroke: color,
-            strokeWidth: 1.8,
+            // * The arrowhead is sized in stroke widths, so it follows this.
+            strokeWidth: 1.8 * k,
             opacity: path && !lit ? 0.18 : 1,
           },
         };
@@ -150,9 +162,9 @@ export function Graph(props: Props) {
     return {
       id: String(task.id),
       type: "task",
-      position: { x: x - 119, y: y - 63 },
-      width: 238,
-      height: 126,
+      position: { x: x - 119 * k, y: y - 63 * k },
+      width: 238 * k,
+      height: 126 * k,
       data: {
         ...props,
         task,
@@ -169,10 +181,12 @@ export function Graph(props: Props) {
   });
   // * On a phone, fitting everything shrinks the text below 6px. Keep it readable and let people pan.
   const fitOptions = {
-    padding: { top: 24, right: 24, bottom: 64, left: 24 },
+    padding: { top: 24 * k, right: 24 * k, bottom: 64 * k, left: 24 * k },
     minZoom: vertical ? 0.62 : 0.15,
     maxZoom: 1.1,
   };
+  // * Until the scale is known there is nothing to lay out. This is before the first paint.
+  if (scale === undefined) return null;
   return (
     <ReactFlow
       onPaneClick={props.deselect}
@@ -191,8 +205,8 @@ export function Graph(props: Props) {
       onNodeMouseEnter={(_, n) => setHover(+n.id)}
       onNodeMouseLeave={() => setHover(undefined)}
     >
-      <Refit signal={props.fit} options={fitOptions} />
-      <Background color="var(--color-divider)" gap={20} size={1.25} />
+      <Refit signal={props.fit + "@" + k} options={fitOptions} />
+      <Background color="var(--color-divider)" gap={20 * k} size={1.25 * k} />
       <Controls
         showInteractive={false}
         orientation="horizontal"

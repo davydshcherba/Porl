@@ -30,6 +30,7 @@ import {
 import { Wordmark } from "../brand/mark";
 import { EmptyTasks } from "../brand/states";
 import { Avatar, Modal, State, StatusIcon } from "./parts";
+import { rem, useWorkspaceScale } from "./scale";
 import Editor from "./editor";
 import { Graph } from "./graph";
 import { Board } from "./board";
@@ -77,6 +78,7 @@ const mod = () =>
   /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
 
 export default function Dashboard() {
+  const scale = useWorkspaceScale();
   const [db, setSnapshot] = useState(load);
   const [panel, show] = useState<Panel>();
   const [editing, edit] = useState<Task>();
@@ -400,7 +402,7 @@ export default function Dashboard() {
             >
               <Icon className={"tone" + i} />
               <span>{t.name}</span>
-              {t.private && <Lock size={12} aria-label="Private team" />}{" "}
+              {t.private && <Lock size={rem(12)} aria-label="Private team" />}{" "}
               {i === db.team && <Check className="ml-auto" />}
             </button>
           );
@@ -561,6 +563,7 @@ export default function Dashboard() {
                 tasks.map((t) => [t.id, ...t.needs].join(",")).join(";"),
                 compact,
               ].join("|")}
+              scale={scale}
               fit={String(inline)}
               deselect={() => select(undefined)}
               unlocked={unlocked}

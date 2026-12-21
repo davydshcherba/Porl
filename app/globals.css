@@ -70,9 +70,10 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* * 2px and 3px, in rem, so the ring keeps its proportions where a page changes the root size. */
   :focus-visible {
-    outline: 2px solid var(--color-focus);
-    outline-offset: 3px;
+    outline: 0.125rem solid var(--color-focus);
+    outline-offset: 0.1875rem;
   }
 }
 

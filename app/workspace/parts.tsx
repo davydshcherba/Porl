@@ -10,6 +10,7 @@ import {
 } from "../icons";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { statuses, type Task, remaining } from "./model";
+import { rem } from "./scale";
 
 export function Avatar({ name }: { name: string }) {
   const palette = ["#e4e4e7", "#d4d4d8", "#c4c4cb", "#f1f1f3", "#b9b9c2"];
@@ -46,7 +47,7 @@ const statusIcons = [
 export function StatusIcon({ status, size = 15 }: { status: Task["status"]; size?: number }) {
   const index = statuses.indexOf(status);
   const Icon = statusIcons[index];
-  return <Icon size={size} className={"status" + index} aria-hidden="true" />;
+  return <Icon size={rem(size)} className={"status" + index} aria-hidden="true" />;
 }
 export function State({ task, tasks }: { task: Task; tasks: Task[] }) {
   const blockers = remaining(task, tasks);
@@ -59,7 +60,7 @@ export function State({ task, tasks }: { task: Task; tasks: Task[] }) {
           className="locked"
           title={"Blocked by " + blockers.map((id) => "POR-" + id).join(", ")}
         >
-          <Lock size={12} aria-hidden="true" />
+          <Lock size={rem(12)} aria-hidden="true" />
           Blocked
         </span>
       )}

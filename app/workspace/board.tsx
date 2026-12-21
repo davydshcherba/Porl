@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Lock } from "../icons";
 import { statuses, remaining, type Task } from "./model";
 import { Avatar, StatusIcon } from "./parts";
+import { rem } from "./scale";
 
 const needsOpen = ["In Progress", "In Review", "Done"];
 
@@ -121,7 +122,7 @@ export function Board({
                               blockers.map((n) => "POR-" + n).join(", ")
                             }
                           >
-                            <Lock size={12} aria-hidden="true" />
+                            <Lock size={rem(12)} aria-hidden="true" />
                             Blocked
                           </span>
                         )}
