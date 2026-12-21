@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { Lock } from "../icons";
-import { statuses, remaining, type Task } from "./model";
+import { statuses, remaining, transitionError, type Task } from "./model";
 import { Avatar, StatusIcon } from "./parts";
 import { rem } from "../rem";
 
-const needsOpen = ["In Progress", "In Review", "Done"];
+
 
 // * One column per status. A card is a button that opens its details.
 // * Dragging is a shortcut: the Status field in the details panel does the same
@@ -32,7 +32,7 @@ export function Board({
   const [note, setNote] = useState("");
   const stuck = (t: Task) => remaining(t, all);
   const allowed = (t: Task, status: string) =>
-    !(stuck(t).length && needsOpen.includes(status)) || status === t.status;
+    status === t.status || !transitionError({ ...t, status: status as Task["status"] }, all);
 
   return (
     <div className="board">

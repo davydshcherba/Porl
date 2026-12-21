@@ -5,6 +5,7 @@ import {
   type Team,
   type Status,
   remaining,
+  transitionError,
   statuses,
   upstream,
 } from "./model";
@@ -41,9 +42,7 @@ export default function Editor({
   const update = (patch: Partial<Task>) => set({ ...draft, ...patch });
   const blocked = remaining(draft, team.tasks);
   const invalid = (status: Status) =>
-    blocked.length > 0 &&
-    ["In Progress", "In Review", "Done"].includes(status) &&
-    status !== initial.status;
+    !!transitionError({ ...draft, status }, team.tasks);
   const candidates = team.tasks.filter(
     (t) =>
       !draft.needs.includes(t.id) &&
@@ -62,6 +61,11 @@ export default function Editor({
     if (!next.title.trim()) {
       fail("Add a title to save this task.");
       titleRef.current?.focus();
+      return;
+    }
+    const problem = transitionError(next, team.tasks);
+    if (problem) {
+      fail(problem);
       return;
     }
     save({ ...next, title: next.title.trim() });
@@ -93,7 +97,7 @@ export default function Editor({
             }}
           />
           {error && (
-            <p className="fieldError" id={id + "-error"}>
+            <p role="alert" className="fieldError" id={id + "-error"}>
               {error}
             </p>
           )}

@@ -41,6 +41,10 @@ import {
   me,
   task,
   remaining,
+  transitionError,
+  canSeeTeam,
+  canEditTeam,
+  canManageTeam,
   statuses,
   type Task,
   type Team,
@@ -106,8 +110,8 @@ export default function Dashboard() {
   const space = db.spaces[db.space],
     team = space.teams[db.team],
     tasks = team.tasks;
-  const readonly =
-    viewerMode || (space.owner !== me && team.roles[me] === "Viewer");
+  const readonly = viewerMode || !canEditTeam(space, team);
+  const manage = !viewerMode && canManageTeam(space, team);
   const members = Object.keys(team.roles);
   const done = tasks.filter((t) => t.status === "Done").length;
   const matches = (t: Task, v: View) =>
@@ -137,6 +141,7 @@ export default function Dashboard() {
     select(undefined);
   };
   const go = (index: number, si = db.space) => {
+    if (!db.spaces[si]?.teams[index] || !canSeeTeam(db.spaces[si], db.spaces[si].teams[index])) return;
     setDB({ ...db, team: index, space: si });
     setTabs([]);
     clear();
@@ -192,6 +197,7 @@ export default function Dashboard() {
   const create = () =>
     open({ ...task(db.next, ""), person: team.roles[me] ? me : "" });
   const save = (t: Task) => {
+    if (readonly || transitionError(t, tasks)) return;
     const fresh = t.id === db.next;
     update(
       {
@@ -214,7 +220,7 @@ export default function Dashboard() {
     close();
   };
   const remove = () => {
-    if (!editing) return;
+    if (!editing || readonly) return;
     update({
       tasks: tasks
         .filter((t) => t.id !== editing.id)
@@ -228,7 +234,7 @@ export default function Dashboard() {
   };
   // * Board drops change the status only. Blocked tasks may not start or finish.
   const move = (t: Task, next: Task["status"]) => {
-    if (t.status === next || readonly) return;
+    if (t.status === next || readonly || transitionError({ ...t, status: next }, tasks)) return;
     update({
       tasks: tasks.map((row) => (row.id === t.id ? { ...row, status: next } : row)),
     });
@@ -294,7 +300,8 @@ export default function Dashboard() {
     ...space.teams.map((t, i) => ({
       name: "Team · " + t.name,
       run: () => go(i),
-    })),
+      visible: canSeeTeam(space, t),
+    })).filter((t) => t.visible),
     ...tasks.map((t) => ({
       name: "POR-" + t.id + " · " + t.title,
       run: () => {
@@ -391,6 +398,7 @@ export default function Dashboard() {
           )}
         </div>
         {space.teams.map((t, i) => {
+          if (!canSeeTeam(space, t)) return null;
           const Icon = teamIcons[i] ?? Hash;
           return (
             <button
@@ -751,7 +759,7 @@ export default function Dashboard() {
                 <Users />
                 Manage members
               </button>
-              {!readonly && (
+              {manage && (
                 <label>
                   Team visibility
                   <select
@@ -799,7 +807,12 @@ export default function Dashboard() {
               {(panel === "spaces" ? db.spaces : space.teams).map((v, i) => (
                 <button
                   key={i}
-                  onClick={() => (panel === "spaces" ? go(0, i) : go(i))}
+                  disabled={panel === "spaces"
+                    ? !db.spaces[i].teams.some((t) => canSeeTeam(db.spaces[i], t))
+                    : !canSeeTeam(space, space.teams[i])}
+                  onClick={() => panel === "spaces"
+                    ? go(db.spaces[i].teams.findIndex((t) => canSeeTeam(db.spaces[i], t)), i)
+                    : go(i)}
                 >
                   {v.name}
                 </button>
@@ -878,7 +891,7 @@ export default function Dashboard() {
                   <select
                     aria-label={name + " role"}
                     disabled={
-                      readonly ||
+                      !manage ||
                       (team.roles[name] === "Lead" &&
                         members.filter((n) => team.roles[n] === "Lead")
                           .length === 1)
@@ -899,7 +912,7 @@ export default function Dashboard() {
                   </select>
                 </div>
               ))}
-              {!readonly && (
+              {manage && (
                 <>
                   <label>
                     Add to team
@@ -968,6 +981,10 @@ export default function Dashboard() {
                 changeSpace({
                   ...space,
                   owner: String(new FormData(e.currentTarget).get("owner")),
+                  // * Keep the previous owner in private teams after ownership changes.
+                  teams: space.teams.map((t) => t.private && !t.roles[me]
+                    ? { ...t, roles: { ...t.roles, [me]: "Member" } }
+                    : t),
                 });
                 close();
               }}

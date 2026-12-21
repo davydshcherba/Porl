@@ -189,10 +189,75 @@ export function upstream(id: number, tasks: Task[]) {
   }
   return seen;
 }
+// * Both the board and editor use this rule so dependency state stays consistent.
+export function transitionError(task: Task, tasks: Task[]): string {
+  const active = ["In Progress", "In Review", "Done"];
+  if (active.includes(task.status) && remaining(task, tasks).length)
+    return "Finish or remove prerequisites before advancing this task.";
+  if (task.status !== "Done") {
+    const dependent = tasks.find(
+      (row) => row.id !== task.id && active.includes(row.status) &&
+        upstream(row.id, tasks.map((t) => t.id === task.id ? task : t)).has(task.id),
+    );
+    if (dependent)
+      return `Reopen POR-${dependent.id} to Backlog or Todo first.`;
+  }
+  return "";
+}
+
+export function canSeeTeam(space: Space, team: Team) {
+  return !team.private || space.owner === me || !!team.roles[me];
+}
+
+export function canEditTeam(space: Space, team: Team) {
+  return canSeeTeam(space, team) &&
+    (space.owner === me || team.roles[me] === "Lead" || team.roles[me] === "Member");
+}
+
+export function canManageTeam(space: Space, team: Team) {
+  return canSeeTeam(space, team) && (space.owner === me || team.roles[me] === "Lead");
+}
+
 export const key = "porl-workspace-v1";
+
+// * Stored browser data may come from an older version or be edited manually.
+function validData(value: unknown): value is Data {
+  if (!value || typeof value !== "object") return false;
+  const d = value as Data;
+  if (!Array.isArray(d.spaces) || !d.spaces.length ||
+    !Number.isInteger(d.space) || !Number.isInteger(d.team) ||
+    !Number.isSafeInteger(d.next) || d.next < 1) return false;
+  const ids = new Set<number>();
+  for (const space of d.spaces) {
+    if (!space || typeof space.name !== "string" || typeof space.owner !== "string" ||
+      !Array.isArray(space.people) || !space.people.every((p) => typeof p === "string") ||
+      !Array.isArray(space.teams) || !space.teams.length) return false;
+    for (const team of space.teams) {
+      if (!team || typeof team.name !== "string" || typeof team.private !== "boolean" ||
+        !team.roles || typeof team.roles !== "object" || Array.isArray(team.roles) ||
+        !Object.values(team.roles).every((r) => ["Lead", "Member", "Viewer"].includes(r)) ||
+        !Array.isArray(team.tasks)) return false;
+      for (const t of team.tasks) {
+        if (!t || !Number.isSafeInteger(t.id) || t.id < 1 || ids.has(t.id) ||
+          typeof t.title !== "string" || typeof t.description !== "string" ||
+          typeof t.person !== "string" || !statuses.includes(t.status) ||
+          !Array.isArray(t.needs) || !t.needs.every(Number.isSafeInteger) ||
+          !Array.isArray(t.related) || !t.related.every(Number.isSafeInteger)) return false;
+        ids.add(t.id);
+      }
+      if (team.tasks.some((t) => t.needs.some((id) => !team.tasks.some((row) => row.id === id)) ||
+        t.needs.some((id) => upstream(id, team.tasks).has(t.id)))) return false;
+    }
+  }
+  const space = d.spaces[d.space];
+  return !!space?.teams[d.team] && canSeeTeam(space, space.teams[d.team]) &&
+    [...ids].every((id) => id < d.next);
+}
+
 export function load(): Data {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? "null") ?? seed;
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? "null");
+    return validData(value) ? value : seed;
   } catch {
     return seed;
   }
