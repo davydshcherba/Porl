@@ -15,10 +15,9 @@ import dagre from "@dagrejs/dagre";
 import { GitMerge } from "../icons";
 import { type Task, upstream, remaining } from "./model";
 import { Avatar, State } from "./parts";
+import { useRootScale } from "./scale";
 
 type Props = {
-  /** The page scale, a factor of the 16px base. See scale.ts. */
-  scale?: number;
   tasks: Task[];
   all: Task[];
   open: (task: Task) => void;
@@ -100,7 +99,7 @@ const nodeTypes = {
 export function Graph(props: Props) {
   const { tasks, all, selected } = props;
   // * The canvas is laid out in plain numbers. They follow the root font size of the page.
-  const { scale } = props;
+  const scale = useRootScale();
   const k = scale ?? 1;
   const [hover, setHover] = useState<number>();
   const [vertical] = useState(() => window.innerWidth < 720);

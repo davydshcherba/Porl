@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Lock } from "../icons";
 import { statuses, remaining, type Task } from "./model";
 import { Avatar, StatusIcon } from "./parts";
-import { rem } from "./scale";
+import { rem } from "../rem";
 
 const needsOpen = ["In Progress", "In Review", "Done"];
 

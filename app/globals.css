@@ -70,7 +70,17 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* * 2px and 3px, in rem, so the ring keeps its proportions where a page changes the root size. */
+  /* * Density. Every length in the product is in rem, so the root font size is the one knob that
+   * scales all of it. On a desktop with a mouse it is drawn at 80%, the way it fits a laptop.
+   * Phones, tablets and narrow windows keep 100%. Media queries stay in px, because they cannot
+   * read the root size, so the breakpoints keep their meaning in window pixels. The graph canvas lays out in numbers: see app/workspace/scale.ts. */
+  @media (min-width: 901px) and (pointer: fine) {
+    html {
+      font-size: 80%;
+    }
+  }
+
+  /* * 2px and 3px, in rem, so the ring keeps its proportions with the rest of the page. */
   :focus-visible {
     outline: 0.125rem solid var(--color-focus);
     outline-offset: 0.1875rem;

@@ -10,7 +10,7 @@ import {
 } from "../icons";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { statuses, type Task, remaining } from "./model";
-import { rem } from "./scale";
+import { rem } from "../rem";
 
 export function Avatar({ name }: { name: string }) {
   const palette = ["#e4e4e7", "#d4d4d8", "#c4c4cb", "#f1f1f3", "#b9b9c2"];

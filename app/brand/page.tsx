@@ -9,7 +9,7 @@ export default function BrandPage() {
         <Link href="/" className="text-xl"><Wordmark /></Link>
       </nav>
       <h1 className="mt-16 mb-6 text-2xl font-medium">Brand mark</h1>
-      <div className="grid divide-y divide-divider overflow-hidden rounded-workspace border border-divider bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="grid divide-y-[0.0625rem] divide-divider overflow-hidden rounded-workspace border-[0.0625rem] border-divider bg-surface sm:grid-cols-3 sm:divide-x-[0.0625rem] sm:divide-y-0">
         {[
           ["Primary", <Mark key="primary" className="size-20" />],
           ["Empty state", <EmptyTasks key="empty" />],

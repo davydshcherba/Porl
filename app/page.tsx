@@ -17,6 +17,7 @@ import {
 import { Wordmark } from "./brand/mark";
 import { LanesStory } from "./lanes-story";
 import { Demo } from "./workspace/demo";
+import { rem } from "./rem";
 import s from "./landing.module.css";
 
 const steps = [
@@ -54,7 +55,7 @@ export default function Home() {
 
       <div className={s.heroWrap}>
         <header className={s.nav}>
-          <Link href="/" className="text-[20px]" aria-label="PORL home">
+          <Link href="/" className="text-[1.25rem]" aria-label="PORL home">
             <Wordmark />
           </Link>
           <nav aria-label="Page">
@@ -79,7 +80,7 @@ export default function Home() {
           </p>
           <div className={s.actions}>
             <Link href="/workspace" className={`${s.btn} ${s.dark}`}>
-              Open workspace <ArrowUpRight size={16} aria-hidden="true" />
+              Open workspace <ArrowUpRight size={rem(16)} aria-hidden="true" />
             </Link>
             <Link href="/onboarding" className={`${s.btn} ${s.ghost}`}>
               Take a tour
@@ -106,7 +107,7 @@ export default function Home() {
           <LanesStory className={s.lanesPanel}>
             <div className={s.laneCol}>
               <span className={s.pill}>
-                <CircleDashed size={15} /> Todo
+                <CircleDashed size={rem(15)} /> Todo
               </span>
               <div className={s.laneBox}>
                 <div className={s.miniCard}>
@@ -114,7 +115,7 @@ export default function Home() {
                   <strong>Implement authentication</strong>
                   <div>
                     <em className={s.bad}>
-                      <Lock size={12} /> Blocked
+                      <Lock size={rem(12)} /> Blocked
                     </em>
                     <b>M</b>
                   </div>
@@ -123,7 +124,7 @@ export default function Home() {
             </div>
             <div className={s.laneCol}>
               <span className={s.pill}>
-                <CircleHalf size={15} /> In progress
+                <CircleHalf size={rem(15)} /> In progress
               </span>
               <div className={s.laneBox}>
                 <div className={s.slot} data-slot />
@@ -131,7 +132,7 @@ export default function Home() {
             </div>
             <div className={s.laneCol}>
               <span className={`${s.pill} ${s.pillDone}`}>
-                <CircleCheck size={15} /> Done
+                <CircleCheck size={rem(15)} /> Done
               </span>
               <div className={s.laneBox}>
                 <div className={s.miniCard}>
@@ -139,7 +140,7 @@ export default function Home() {
                   <strong>Design auth UI</strong>
                   <div>
                     <em className={s.ok}>
-                      <CircleCheck size={12} /> Done
+                      <CircleCheck size={rem(12)} /> Done
                     </em>
                     <b>D</b>
                   </div>
@@ -151,11 +152,11 @@ export default function Home() {
               <strong>Set up Supabase</strong>
               <div>
                 <em>
-                  <CircleHalf size={12} /> In progress
+                  <CircleHalf size={rem(12)} /> In progress
                 </em>
                 <b>A</b>
               </div>
-              <Cursor size={30} className={s.grab} data-grab />
+              <Cursor size={rem(30)} className={s.grab} data-grab />
             </div>
           </LanesStory>
         </section>
@@ -172,7 +173,7 @@ export default function Home() {
               to start.
             </p>
             <Link href="/workspace" className={s.more}>
-              Open the workspace <ChevronRight size={14} aria-hidden="true" />
+              Open the workspace <ChevronRight size={rem(14)} aria-hidden="true" />
             </Link>
             <ul className={s.rows}>
               <li>Blocks and Blocked by are one arrow, seen from both ends</li>
@@ -185,13 +186,13 @@ export default function Home() {
               <div className={s.taskHead}>
                 <span>POR-24</span>
                 <em>
-                  <Lock size={12} /> Blocked
+                  <Lock size={rem(12)} /> Blocked
                 </em>
               </div>
               <strong>Implement authentication</strong>
               <div className={s.taskMeta}>
                 <span>
-                  <CircleDashed size={15} /> Todo
+                  <CircleDashed size={rem(15)} /> Todo
                 </span>
                 <b>AM</b>
               </div>
@@ -200,11 +201,11 @@ export default function Home() {
                   Prerequisites <small>1 of 2 done</small>
                 </p>
                 <div>
-                  <CircleCheck size={15} className={s.ok} />
+                  <CircleCheck size={rem(15)} className={s.ok} />
                   POR-21 Design auth UI
                 </div>
                 <div>
-                  <CircleHalf size={15} className={s.wip} />
+                  <CircleHalf size={rem(15)} className={s.wip} />
                   POR-22 Set up Supabase
                 </div>
               </div>
@@ -228,7 +229,7 @@ export default function Home() {
               the space. Private teams are by invitation.
             </p>
             <Link href="/onboarding" className={s.more}>
-              Take a tour <ChevronRight size={14} aria-hidden="true" />
+              Take a tour <ChevronRight size={rem(14)} aria-hidden="true" />
             </Link>
             <ul className={s.rows}>
               <li>Space roles: Owner, Admin and Member</li>
@@ -241,11 +242,11 @@ export default function Home() {
               {tiles.map(([name, Icon, locked]) => (
                 <div className={s.tileCell} key={name}>
                   <span>
-                    <Icon size={16} />
+                    <Icon size={rem(16)} />
                   </span>
                   <b>
                     {name}
-                    {locked && <Lock size={12} />}
+                    {locked && <Lock size={rem(12)} />}
                   </b>
                 </div>
               ))}
@@ -275,7 +276,7 @@ export default function Home() {
             </p>
             <div className={s.actions}>
               <Link href="/workspace" className={`${s.btn} ${s.light}`}>
-                Open workspace <ArrowRight size={16} aria-hidden="true" />
+                Open workspace <ArrowRight size={rem(16)} aria-hidden="true" />
               </Link>
               <Link href="/onboarding" className={`${s.btn} ${s.outline}`}>
                 Take a tour

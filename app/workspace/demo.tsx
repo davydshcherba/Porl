@@ -19,6 +19,7 @@ import {
   Search,
   User,
 } from "../icons";
+import { rem } from "../rem";
 import s from "./demo.module.css";
 
 type Mode = "graph" | "board" | "list";
@@ -151,7 +152,7 @@ export function Demo() {
         )}
         <div className="flex items-center gap-2 font-mono text-xs text-muted">
           <Icon
-            size={15}
+            size={rem(15)}
             aria-hidden="true"
             data-pop={justDone || justReady}
             className={
@@ -178,7 +179,7 @@ export function Demo() {
             <span className={s.blocked}>Blocked</span>
           ) : (
             <button data-live={justReady} onClick={() => finish(t)}>
-              <Check size={14} />
+              <Check size={rem(14)} />
               Complete
             </button>
           )}
@@ -196,37 +197,37 @@ export function Demo() {
         </div>
         <ul>
           <li>
-            <Search size={16} /> Search
+            <Search size={rem(16)} /> Search
           </li>
           <li data-on="true">
-            <Layers size={16} /> All tasks <small>{tasks.length}</small>
+            <Layers size={rem(16)} /> All tasks <small>{tasks.length}</small>
           </li>
           <li>
-            <User size={16} /> My tasks <small>1</small>
+            <User size={rem(16)} /> My tasks <small>1</small>
           </li>
           <li>
-            <Lock size={16} /> Blocked{" "}
+            <Lock size={rem(16)} /> Blocked{" "}
             <small>{tasks.filter(isBlocked).length}</small>
           </li>
         </ul>
         <p>Teams</p>
         <ul>
           <li data-on="true">
-            <CodeXml size={16} /> Frontend
+            <CodeXml size={rem(16)} /> Frontend
           </li>
           <li>
-            <Database size={16} /> Backend <Lock size={13} />
+            <Database size={rem(16)} /> Backend <Lock size={rem(13)} />
           </li>
           <li>
-            <Palette size={16} /> Design
+            <Palette size={rem(16)} /> Design
           </li>
         </ul>
       </aside>
       <div className={s.main}>
         <div className={s.bar}>
           <div className="flex items-center gap-2">
-            <Layers size={16} className="text-edge-active" /> Frontend{" "}
-            <ChevronRight size={13} className="text-muted" />
+            <Layers size={rem(16)} className="text-edge-active" /> Frontend{" "}
+            <ChevronRight size={rem(13)} className="text-muted" />
             <strong>Authentication</strong>
           </div>
           <div className={s.tools}>
@@ -237,7 +238,7 @@ export function Demo() {
                   aria-pressed={mode === m}
                   onClick={() => choose(m)}
                 >
-                  <Icon size={15} aria-hidden="true" />
+                  <Icon size={rem(15)} aria-hidden="true" />
                   {label}
                 </button>
               ))}
@@ -247,7 +248,7 @@ export function Demo() {
               title="Reset demo"
               onClick={reset}
             >
-              <RotateCcw size={15} />
+              <RotateCcw size={rem(15)} />
               <span>Reset</span>
             </button>
           </div>
@@ -295,7 +296,7 @@ export function Demo() {
                   <div key={name} className={s.lane}>
                     <h4>
                       <Icon
-                        size={15}
+                        size={rem(15)}
                         aria-hidden="true"
                         className={name === "Done" ? s.done : ""}
                       />

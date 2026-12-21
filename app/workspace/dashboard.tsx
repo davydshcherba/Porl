@@ -30,7 +30,7 @@ import {
 import { Wordmark } from "../brand/mark";
 import { EmptyTasks } from "../brand/states";
 import { Avatar, Modal, State, StatusIcon } from "./parts";
-import { rem, useWorkspaceScale } from "./scale";
+import { rem } from "../rem";
 import Editor from "./editor";
 import { Graph } from "./graph";
 import { Board } from "./board";
@@ -78,7 +78,6 @@ const mod = () =>
   /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
 
 export default function Dashboard() {
-  const scale = useWorkspaceScale();
   const [db, setSnapshot] = useState(load);
   const [panel, show] = useState<Panel>();
   const [editing, edit] = useState<Task>();
@@ -563,7 +562,6 @@ export default function Dashboard() {
                 tasks.map((t) => [t.id, ...t.needs].join(",")).join(";"),
                 compact,
               ].join("|")}
-              scale={scale}
               fit={String(inline)}
               deselect={() => select(undefined)}
               unlocked={unlocked}

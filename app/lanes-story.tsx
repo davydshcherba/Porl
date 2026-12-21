@@ -53,8 +53,8 @@ export function LanesStory({
     const fly = card.animate(frames(gap()), { duration: 1100, fill: "both" });
     const point = cursor.animate(
       [
-        { opacity: 0, transform: "translate(12px, 12px)" },
-        { opacity: 1, transform: "translate(0px, 0px)" },
+        { opacity: 0, transform: "translate(0.75rem, 0.75rem)" },
+        { opacity: 1, transform: "translate(0, 0)" },
       ],
       { duration: 220, delay: 120, easing: easeOut, fill: "both" },
     );

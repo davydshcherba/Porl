@@ -1,14 +1,3 @@
-/* * Density. Every length in this file is in rem, so the root font size is the one knob that
- * scales the whole workspace. On a desktop with a mouse it reads at 80%, the way it fits on a
- * laptop. Phones, tablets and narrow windows keep 100%. The canvas follows: see scale.ts.
- * The workspace marks the root while it is on screen, so the landing page and the tour keep
- * their own scale. */
-@media (min-width: 901px) and (pointer: fine) {
-  html[data-ui="workspace"] {
-    font-size: 80%;
-  }
-}
-
 /* * The workspace: a pale frame, a sidebar, one white canvas card and a column of detail cards. */
 .workspace {
   --shadow-card:

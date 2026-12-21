@@ -10,7 +10,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .step > * {
-    --y: 12px;
+    --y: 0.75rem;
     animation: rise 350ms var(--ease-out) backwards;
   }
   /* The count is a label, so it fades and does not travel. */
@@ -18,7 +18,7 @@
     animation: fade 250ms var(--ease-out) backwards;
   }
   .step > :nth-child(3) {
-    --y: 8px;
+    --y: 0.5rem;
     animation-delay: 90ms;
   }
   .back {
@@ -40,6 +40,6 @@
   from {
     opacity: 0;
     transform: translateY(calc(var(--dir) * var(--y)));
-    filter: blur(4px);
+    filter: blur(0.25rem);
   }
 }

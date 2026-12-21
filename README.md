@@ -407,6 +407,10 @@ PORL serves three variable WOFF2 families locally through Fontsource. Use Tailwi
 
 Google Fonts lists the SIL Open Font License and Latin and Cyrillic subsets for [Unbounded](https://raw.githubusercontent.com/google/fonts/main/ofl/unbounded/METADATA.pb), [Manrope](https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/METADATA.pb) and [Geist Mono](https://raw.githubusercontent.com/google/fonts/main/ofl/geistmono/METADATA.pb). The [OFL notices](public/licenses/) ship with the app. In a Chromium layout test, the sample headline below fit on three lines at 320, 375, 390 and 430 px with `clamp(28px, 8vw, 88px)` and balanced wrapping.
 
+### Scale
+
+The whole site is drawn at 80% on a desktop with a mouse (a window 901 px wide or more), which is how it fits a laptop. Phones, tablets and narrow windows keep 100%. Every length in the CSS is in rem, so one rule in [`app/globals.css`](app/globals.css) sets the scale: `font-size: 80%` on `html`. Where a size is a number in code, such as an icon, [`app/rem.ts`](app/rem.ts) turns px into rem. The graph canvas lays out in plain numbers, so [`app/workspace/scale.ts`](app/workspace/scale.ts) hands it the same factor. Media queries stay in px, because they cannot read the root size. The sizes quoted in this README are the base scale, before the 80%. Browser zoom adds to it: at 80% in the browser the site is drawn at 64%, so reset it with Cmd+0.
+
 ### Onboarding
 
 Choose **Take a tour** on the home page or open [the local tour](http://localhost:3000/onboarding). Three steps introduce task dependencies and automatic unlocking. **Finish** returns home.
@@ -426,7 +430,6 @@ Use a light page in the manner of the Chekkit CRM landing the project owner supp
 
 ### Workspace
 
-- **Scale** — Draw the workspace at 80% on a desktop with a mouse (901 px and wider), which is how it fits a laptop. Phones, tablets and narrow windows keep 100%. Every length in `workspace.css` is in rem, so one root font size sets the scale. `app/workspace/scale.ts` marks the root while the workspace is on screen, and gives the graph canvas the same factor. The landing page and the tour keep their own scale. The sizes in the rest of this section are the base scale.
 - **Navigation** — Use a 236 px desktop sidebar on a pale gradient frame. The current view sits on a white pill with a hairline ring. Keep the profile pinned below the team list.
 - **Spacing** — Use a 4 px base step. Pair icons and labels with an 8 px gap and use 16 px horizontal padding for controls and rows.
 - **Icons** — Import named icons from `app/icons.ts`, which re-exports [Keyline Icons](https://keylineicons.com/icons?style=fill) in the fill style (MIT). Each status has its own shape, so colour is never the only cue. Apply `ui-icon` for 16 px icons.
@@ -481,7 +484,7 @@ PORL stays still almost everywhere. One moment gets the care: a prerequisite fin
 - [x] Prototype the graph and highlight actionable prerequisites.
 - [x] Add a Board view and greyscale photographic backdrops.
 - [x] Add restrained motion: the hero entrance, the task unlock sequence, the mobile menu and the tour steps.
-- [x] Draw the workspace at 80% on desktop, in rem, with one root font size.
+- [x] Draw the whole site at 80% on desktop, in rem, with one root font size.
 - [ ] Add the Admin role, Related to links and task comments on sample data.
 - [ ] Connect the interface to Supabase and implement the team and task workflows.
 - [ ] Enforce permissions and test access across teams and Spaces.
